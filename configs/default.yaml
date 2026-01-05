@@ -1,0 +1,81 @@
+# Default configuration for Real Estate Deduplication ML Project
+
+# Data paths
+data:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  external_dir: "data/external"
+  
+# S3 Configuration
+s3:
+  endpoint_url: "${ENDPOINT_URL}"
+  access_key_id: "${ACCESS_KEY_ID}"
+  secret_access_key: "${SECRET_ACCESS_KEY}"
+  bucket: "${S3_BUCKET}"
+  deduplication_prefix: "deduplication"
+
+# Qdrant Configuration
+qdrant:
+  url: "${QDRANT_URL}"
+  api_key: "${QDRANT_API_KEY}"
+  collection_name: "${QDRANT_COLLECTION}"
+
+# CLIP Configuration
+clip:
+  model_name: "ViT-B/32"
+  embedding_dim: 512
+  max_images_per_listing: 30
+  batch_size: 64
+  device: "auto"  # auto, cpu, cuda
+
+# Feature Extraction
+features:
+  metadata_features: 16
+  clip_features: 11
+  total_features: 27
+  hungarian_algorithm: true
+  hungarian_top_k: 5
+
+# Training Configuration
+training:
+  random_seed: 42
+  test_size: 0.2
+  val_size: 0.15
+  class_weights:
+    same_house_multiplier: 2.7
+  
+  # CatBoost
+  catboost:
+    depth: 10
+    learning_rate: 0.03
+    max_leaves: 64
+    iterations: 2000
+    l2_leaf_reg: 3
+    border_count: 128
+    bagging_temperature: 0.5
+    random_strength: 1.0
+  
+  # XGBoost
+  xgboost:
+    max_depth: 8
+    learning_rate: 0.05
+    n_estimators: 500
+  
+  # Ensemble
+  ensemble:
+    catboost_weight: 0.60
+    xgboost_weight: 0.40
+
+# Model paths
+models:
+  save_dir: "artifacts/models"
+  catboost_extension: ".cbm"
+  xgboost_extension: ".json"
+  pytorch_extension: ".pth"
+
+# Logging
+logging:
+  level: "INFO"
+  dir: "logs"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
