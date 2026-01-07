@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "real-estate-deduplication"
+version = "0.1.0"
+description = "Machine Learning system for real estate listing deduplication"
+requires-python = ">=3.8"
+dependencies = [
+    "openai>=1.0.0",
+    "pydantic>=2.0.0",
+    "pandas>=2.0.0",
+    "numpy>=1.24.0",
+    "boto3>=1.28.0",
+    "Pillow>=10.0.0",
+    "qdrant-client>=1.7.0",
+    "pyarrow>=14.0.0",
+    "scikit-learn>=1.3.0",
+    "torch>=2.0.0",
+    "torchvision>=0.15.0",
+    "catboost>=1.2.0",
+    "xgboost>=2.0.0",
+    "clip-by-openai",
+    "scipy>=1.10.0",
+]
+
+[tool.black]
+line-length = 100
+target-version = ['py38', 'py39', 'py310']
+include = '\.pyi?$'
+
+[tool.isort]
+profile = "black"
+line_length = 100
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+

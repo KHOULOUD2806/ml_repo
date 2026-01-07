@@ -1,0 +1,22 @@
+<View>
+  <Header value="Compare Real Estate Listings"/>
+  <View style="display: flex; flex-direction: row;">
+    <View style="flex: 1; margin-right: 10px;">
+      <Header value="Listing A"/>
+      <Text name="listing_a" value="$listing_a" editable="false"/>
+    </View>
+    <View style="flex: 1;">
+      <Header value="Listing B"/>
+      <Text name="listing_b" value="$listing_b" editable="false"/>
+    </View>
+  </View>
+  <Choices name="label" toName="listing_a,listing_b">
+    <Choice value="0" alias="Same Property (Duplicate)"/>
+    <Choice value="1" alias="Different Properties"/>
+    <Choice value="2" alias="Uncertain - Needs Review"/>
+  </Choices>
+  <TextArea name="notes" toName="listing_a,listing_b" 
+            placeholder="Optional notes about this pair..."
+            editable="true"/>
+</View>
+

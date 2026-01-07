@@ -35,8 +35,7 @@ ENV/
 
 # Jupyter Notebook
 .ipynb_checkpoints
-# Allow notebooks in notebooks/ directory, but ignore checkpoints
-notebooks/.ipynb_checkpoints/
+*.ipynb
 
 # Data files
 data/raw/*
@@ -59,10 +58,6 @@ logs/*
 *.log
 !logs/.gitkeep
 
-# CatBoost training artifacts
-artifacts/catboost_info/
-*.cbm
-
 # Experiments
 experiments/*
 !experiments/.gitkeep
@@ -77,10 +72,10 @@ Thumbs.db
 
 # Large files
 *.pth
+*.cbm
 *.zip
 *.csv
 *.json
-*.jsonl
 !requirements.txt
 !configs/*.json
 
@@ -89,3 +84,17 @@ Thumbs.db
 *.bak
 *.backup
 
+# Large directories
+ml_repository_new/
+real_estate_records/
+catboost_info/
+*.zip
+scraped_data_*.zip
+
+# Logs and cache (explicit)
+logs/
+*.log
+ml_repository/logs/
+ml_repository/artifacts/catboost_info/
+ml_repository/annotations*.jsonl
+ml_repository/test_*.json

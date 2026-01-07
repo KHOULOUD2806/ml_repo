@@ -1,0 +1,107 @@
+# Sky Pilot configuration for training with small sample dataset
+# Usage: 
+#   1. Create sample: python scripts/create_sample_dataset.py <source_path> --sample-size 100
+#   2. Launch from ml_repository directory: 
+#      cd ml_repository
+#      FEATURES_S3_PATH=<sample_path> sky launch sky_train_sample.yaml
+
+name: ml-training-sample
+
+# Mount local ml_repository directory to the instance
+workdir: .
+
+resources:
+  # Use T4 GPU (common and cheaper on Vast.ai)
+  # Sky Pilot will search Vast.ai for available T4 instances
+  infra: vast  # Using 'infra' like Mauritz's example instead of 'cloud'
+  accelerators: T4:1
+  cpus: 4+  # Increased to match Sky Pilot example (helps avoid bottlenecks)
+  # Note: memory not specified - let Sky Pilot choose automatically
+
+# Secrets (sensitive credentials)
+# Note: Code will use default values from s3_config.py if not set
+# To override, use: sky launch ... --env ACCESS_KEY_ID=xxx --env SECRET_ACCESS_KEY=xxx
+# secrets:
+#   ACCESS_KEY_ID: null
+#   SECRET_ACCESS_KEY: null
+
+# Environment variables
+# Note: Code will use default values from s3_config.py if not set
+# FEATURES_S3_PATH must be set when launching
+# LABELS_VERSION can be set to use a specific version of labels
+envs:
+  # S3 Configuration (for transparent S3 access)
+  IDRIVE_ENDPOINT: https://p3i6.fra.idrivee2-26.com
+  BUCKET_NAME: vone-staging
+  # Training configuration
+  FEATURES_S3_PATH: null  # Set this: export FEATURES_S3_PATH=... before sky launch
+  LABELS_VERSION: null  # Optional: specific label version (e.g., "v1", "v1.2"). If not set, uses latest
+
+# Setup: runs once when instance is first created
+# Note: Sky Pilot automatically syncs your local ml_repository code to the instance
+setup: |
+  set -e
+  echo "=== Setting up training environment ==="
+  
+  # Update system packages
+  apt-get update -y
+  apt-get install -y git python3.9 python3.9-venv python3.9-dev
+  
+  # Create symlink for python3.9
+  update-alternatives --install /usr/bin/python3 python3 /usr/bin/python3.9 1
+  
+  # Install pip for Python 3.9
+  curl -sS https://bootstrap.pypa.io/get-pip.py | python3.9
+  
+  # Install Python dependencies (workdir is already set to ml_repository)
+  python3.9 -m pip install --upgrade pip
+  
+  # Install PyTorch with CUDA support for GPU
+  python3.9 -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+  
+  # Install other dependencies
+  python3.9 -m pip install -r requirements.txt
+  
+  # Verify PyTorch and CUDA
+  python3.9 -c "import torch; print(f'PyTorch {torch.__version__}'); print(f'CUDA available: {torch.cuda.is_available()}')" || echo "PyTorch check failed"
+  
+  # Verify S3 connection using existing code
+  python3.9 -c "from utils.s3_utils import S3Client; client = S3Client(); print('S3 connection OK')" || echo "S3 connection failed"
+  
+  # Verify labels and registry access
+  python3.9 -c "from data.labeling.manager import LabelManager; from utils.s3_utils import S3Client; lm = LabelManager(S3Client()); print('Labels system OK')" || echo "Labels system check failed"
+  python3.9 -c "from models.registry.registry import ModelRegistry; from utils.s3_utils import S3Client; mr = ModelRegistry(S3Client()); print('Model Registry OK')" || echo "Model Registry check failed"
+  
+  echo "=== Setup complete ==="
+
+# Run: executes training
+# Uses existing TrainingPipeline from ml_repository
+run: |
+  set -e
+  echo "=== Starting training with sample dataset ==="
+  echo "Features path: ${FEATURES_S3_PATH}"
+  
+  # Create necessary directories
+  mkdir -p artifacts/models artifacts/metrics logs
+  
+  # Verify features path is set
+  if [ -z "$FEATURES_S3_PATH" ]; then
+    echo "ERROR: FEATURES_S3_PATH not set"
+    echo "Set it with: export FEATURES_S3_PATH=<your_sample_path>"
+    exit 1
+  fi
+  
+  # Run training using existing CLI and TrainingPipeline
+  # This uses your existing code structure:
+  # - cli/train command -> TrainingPipeline.train()
+  # - Downloads features from S3 via data.loader
+  # - Trains models (catboost, xgboost) via models.training
+  # - Uploads results to S3 via training.run_manager
+  python3.9 -m cli train \
+    "${FEATURES_S3_PATH}" \
+    --test-size 0.2 \
+    --random-state 42 \
+    --models catboost xgboost
+  
+  echo "=== Training completed ==="
+  echo "Results uploaded to S3. Check deduplication/runs/ for outputs."
