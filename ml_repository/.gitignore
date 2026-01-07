@@ -1,0 +1,91 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Jupyter Notebook
+.ipynb_checkpoints
+# Allow notebooks in notebooks/ directory, but ignore checkpoints
+notebooks/.ipynb_checkpoints/
+
+# Data files
+data/raw/*
+data/processed/*
+data/external/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/external/.gitkeep
+
+# Model artifacts
+artifacts/models/*
+artifacts/features/*
+artifacts/metrics/*
+!artifacts/models/.gitkeep
+!artifacts/features/.gitkeep
+!artifacts/metrics/.gitkeep
+
+# Logs
+logs/*
+*.log
+!logs/.gitkeep
+
+# CatBoost training artifacts
+artifacts/catboost_info/
+*.cbm
+
+# Experiments
+experiments/*
+!experiments/.gitkeep
+
+# Environment variables
+.env
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Large files
+*.pth
+*.zip
+*.csv
+*.json
+*.jsonl
+!requirements.txt
+!configs/*.json
+
+# Temporary files
+*.tmp
+*.bak
+*.backup
+

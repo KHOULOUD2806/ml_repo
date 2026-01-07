@@ -1,0 +1,60 @@
+# Sky Pilot configuration for training ML models
+# Usage: sky launch sky_train.yaml
+
+name: ml-training
+
+resources:
+  # Use any available GPU (L40, A100, etc.) - adjust based on availability
+  accelerators: T4:1  # Start with T4 for testing, can upgrade to L40:1 later
+  cpus: 4
+  memory: 16Gi
+
+# Base image with PyTorch
+image_id: pytorch/pytorch:2.1.0-cuda12.1-cudnn8-runtime
+
+# Auto-stop after training completes
+autostop_config:
+  idle_minutes: 10
+
+# Environment variables (passed from local .env file)
+envs:
+  ENDPOINT_URL: ${ENDPOINT_URL}
+  ACCESS_KEY_ID: ${ACCESS_KEY_ID}
+  SECRET_ACCESS_KEY: ${SECRET_ACCESS_KEY}
+  S3_BUCKET: ${S3_BUCKET}
+
+# Setup: runs once when instance is first created
+setup: |
+  echo "=== Setting up training environment ==="
+  
+  # Update system packages
+  apt-get update -y
+  apt-get install -y git
+  
+  # Install Python dependencies
+  pip install --upgrade pip
+  pip install -r requirements.txt
+  
+  # Verify S3 connection
+  python -c "from utils.s3_utils import S3Client; client = S3Client(); print('S3 connection OK')" || echo "S3 connection failed"
+  
+  echo "=== Setup complete ==="
+
+# Run: executes training (can be rerun without redoing setup)
+run: |
+  echo "=== Starting training run ==="
+  
+  # Create necessary directories
+  mkdir -p artifacts/models artifacts/metrics logs
+  
+  # Run training with small sample
+  # This will download a small sample from S3, train models, and upload results back to S3
+  python -m cli train \
+    ${FEATURES_S3_PATH} \
+    --test-size 0.2 \
+    --random-state 42 \
+    --models catboost xgboost
+  
+  echo "=== Training completed ==="
+  echo "Results uploaded to S3. Check deduplication/runs/ for outputs."
+

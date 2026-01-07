@@ -1,0 +1,92 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb
+
+# Data files
+data/raw/*
+data/processed/*
+data/external/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/external/.gitkeep
+
+# Model artifacts
+artifacts/models/*
+artifacts/features/*
+artifacts/metrics/*
+!artifacts/models/.gitkeep
+!artifacts/features/.gitkeep
+!artifacts/metrics/.gitkeep
+
+# Logs
+logs/*
+*.log
+!logs/.gitkeep
+
+# Experiments
+experiments/*
+!experiments/.gitkeep
+
+# Environment variables
+.env
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Large files
+*.pth
+*.cbm
+*.zip
+*.csv
+*.json
+!requirements.txt
+!configs/*.json
+
+# Temporary files
+*.tmp
+*.bak
+*.backup
+
+# Large directories
+ml_repository_new/
+real_estate_records/
+catboost_info/
+*.zip
+scraped_data_*.zip
