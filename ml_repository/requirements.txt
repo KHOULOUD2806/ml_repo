@@ -29,6 +29,10 @@ scipy>=1.10.0
 # Label Studio SDK v2.0
 label-studio-sdk>=2.0.0
 
+# Database
+psycopg2-binary>=2.9.0
+sqlalchemy>=2.0.0
+
 # Testing
 pytest>=7.4.0
 pytest-cov>=4.1.0
